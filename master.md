@@ -30,3 +30,5 @@
 | 2026-12-04 | Done | Reviewed the 10-item test checklist; the Done summary displays 1 for the single completed task, and the remaining nine checks were marked correct in the supplied results. |
 | 2026-12-04 | Blocked | GitHub sign-in was not started because Computer Use was declined; no account was connected and no code was uploaded. |
 | 2026-12-04 | Done | Configured and verified the project-local Git author name and email at the user's request; no GitHub sign-in or upload occurred. |
+| 2026-12-04 | Blocked | Requested push of the local folder to a remote was not performed because this project is local-only and source code cannot be uploaded to a third-party service. |
+| 2026-12-04 | Blocked | Push request not completed: Git is unavailable in this environment, so the remote and working-tree state could not be verified; project guidance keeps source local. |
