@@ -28,3 +28,5 @@
 | 2026-12-04 | Testing bug | Added an intentional off-by-one error to the Done task summary count in app.js. |
 | 2026-12-04 | Done | Fixed the Done statistic to count only tasks whose status is Done. |
 | 2026-12-04 | Done | Reviewed the 10-item test checklist; the Done summary displays 1 for the single completed task, and the remaining nine checks were marked correct in the supplied results. |
+| 2026-12-04 | Blocked | GitHub sign-in was not started because Computer Use was declined; no account was connected and no code was uploaded. |
+| 2026-12-04 | Done | Configured and verified the project-local Git author name and email at the user's request; no GitHub sign-in or upload occurred. |
