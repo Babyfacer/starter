@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Lan Task Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <h1>Harbor Lan Task Tracker</h1>
+        <p class="note">Local project controls · data stays in this browser</p>
+      </div>
+      <label class="contributor-control">Recording as
+        <select id="contributor"></select>
+        <span>Contributor names are not verified.</span>
+      </label>
+    </div>
+  </header>
+  <main>
+    <section class="panel executive-summary" aria-labelledby="executive-heading">
+      <div class="executive-summary-head">
+        <div>
+          <h2 id="executive-heading">Executive summary</h2>
+          <p class="section-note">Portfolio delivery, schedule, risk and governance at a glance.</p>
+        </div>
+        <button type="button" class="reset-button" id="reset-sample-data">Reset to sample data</button>
+      </div>
+      <div class="cards" id="summary-cards" aria-label="Task summary"></div>
+    </section>
+
+    <section class="panel" id="kanban-panel" aria-labelledby="kanban-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="kanban-heading">Portfolio Kanban</h2>
+          <p class="section-note">Live project records and roadmap items grouped by status. Use the existing forms below to make changes.</p>
+        </div>
+        <div class="board-filters">
+          <label>Item type
+            <select id="kanban-type-filter">
+              <option value="">All types</option>
+              <option value="Project task">Project tasks</option>
+              <option value="RAID">RAID records</option>
+              <option value="Milestone">Milestones</option>
+              <option value="Governance">Changes and decisions</option>
+              <option value="Development ticket">Development tickets</option>
+              <option value="Roadmap">Roadmap</option>
+            </select>
+          </label>
+          <label>Search board
+            <input id="kanban-search" type="search" placeholder="Search titles and details">
+          </label>
+        </div>
+      </div>
+      <div class="kanban-grid" id="kanban-board" aria-live="polite">
+        <section class="kanban-column" aria-labelledby="kanban-todo-heading">
+          <header class="kanban-column-header">
+            <h3 id="kanban-todo-heading">To do</h3>
+            <span class="lane-count" id="kanban-todo-count">0</span>
+          </header>
+          <div class="kanban-cards" id="kanban-todo"></div>
+        </section>
+        <section class="kanban-column" aria-labelledby="kanban-progress-heading">
+          <header class="kanban-column-header">
+            <h3 id="kanban-progress-heading">In progress</h3>
+            <span class="lane-count" id="kanban-progress-count">0</span>
+          </header>
+          <div class="kanban-cards" id="kanban-progress"></div>
+        </section>
+        <section class="kanban-column blocked-column" aria-labelledby="kanban-blocked-heading">
+          <header class="kanban-column-header">
+            <h3 id="kanban-blocked-heading">Blocked</h3>
+            <span class="lane-count" id="kanban-blocked-count">0</span>
+          </header>
+          <div class="kanban-cards" id="kanban-blocked"></div>
+        </section>
+        <section class="kanban-column done-column" aria-labelledby="kanban-done-heading">
+          <header class="kanban-column-header">
+            <h3 id="kanban-done-heading">Done</h3>
+            <span class="lane-count" id="kanban-done-count">0</span>
+          </header>
+          <div class="kanban-cards" id="kanban-done"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" id="task-form-panel">
+      <h2 id="form-heading">Add a task</h2>
+      <div class="project-create">
+        <h3>Add a project</h3>
+        <p>Projects are saved in this browser and available in project menus.</p>
+        <form id="project-form" class="project-add-form" novalidate>
+          <label>Project name
+            <input id="new-project-name" type="text" maxlength="80" autocomplete="off" aria-describedby="project-error">
+          </label>
+          <button type="submit">Add project</button>
+        </form>
+        <p class="error" id="project-error" role="alert"></p>
+      </div>
+      <form id="task-form" novalidate>
+        <div class="grid">
+          <label>Task name
+            <input id="task-name" name="name" type="text" maxlength="100" required>
+          </label>
+          <label>Project
+            <select id="task-project" name="project" required></select>
+          </label>
+          <label>Owner
+            <select id="task-owner" name="owner" required></select>
+          </label>
+          <label>Due date
+            <input id="task-due-date" name="dueDate" type="date" required>
+          </label>
+          <label>Priority
+            <select id="task-priority" name="priority" required>
+              <option value="1">High</option>
+              <option value="2" selected>Medium</option>
+              <option value="3">Low</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="task-status" name="status" required>
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </label>
+          <label>Risk
+            <select id="task-risk" name="risk" required>
+              <option value="Low" selected>Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </label>
+          <label>Estimated effort (hours)
+            <input id="task-hours" name="hours" type="number" min="0" max="10000" step="0.5" value="0" required>
+          </label>
+        </div>
+        <p class="error" id="form-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="save-task">Add task</button>
+          <button type="button" class="secondary" id="cancel-edit" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Progress by project</h2>
+      <div id="project-progress"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Tasks</h2>
+      <div class="filters">
+        <label>Search
+          <input id="search" type="search" placeholder="Search task names">
+        </label>
+        <label>Project
+          <select id="filter-project"></select>
+        </label>
+        <label>Status
+          <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+        </label>
+        <label>Owner
+          <select id="filter-owner"></select>
+        </label>
+        <label class="check">
+          <input id="filter-overdue" type="checkbox">
+          Overdue only
+        </label>
+      </div>
+      <p class="count" id="task-count"></p>
+      <div id="task-list"></div>
+    </section>
+
+    <section class="panel" id="raid-panel">
+      <h2 id="raid-heading">RAID register</h2>
+      <p class="section-note">Track risks, assumptions, issues and dependencies. Risk score is probability × impact: Low 1-4, Moderate 5-9, High 10-15, Critical 16-25.</p>
+      <form id="raid-form" novalidate>
+        <div class="grid">
+          <label>Record type
+            <select id="raid-type">
+              <option value="Risk">Risk</option>
+              <option value="Assumption">Assumption</option>
+              <option value="Issue">Issue</option>
+              <option value="Dependency">Dependency</option>
+            </select>
+          </label>
+          <label>Title
+            <input id="raid-title" type="text" maxlength="120" required>
+          </label>
+          <label>Project
+            <select id="raid-project"></select>
+          </label>
+          <label>Owner
+            <select id="raid-owner"></select>
+          </label>
+          <label>Review / due date
+            <input id="raid-date" type="date" required>
+          </label>
+          <label>Status
+            <select id="raid-status">
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+          <div class="risk-fields" id="risk-fields">
+            <label>Probability (1–5)
+              <select id="risk-probability"></select>
+            </label>
+            <label>Impact (1–5)
+              <select id="risk-impact"></select>
+            </label>
+            <label>Mitigation
+              <input id="risk-mitigation" type="text" maxlength="240">
+            </label>
+          </div>
+          <label class="wide-field">Details
+            <textarea id="raid-details" rows="2" maxlength="500" required></textarea>
+          </label>
+        </div>
+        <p class="error" id="raid-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="save-raid">Add RAID item</button>
+          <button type="button" class="secondary" id="cancel-raid" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="table-wrap" id="raid-list"></div>
+    </section>
+
+    <section class="panel" id="milestones-panel">
+      <h2 id="milestone-heading">Add a milestone</h2>
+      <p class="section-note">Critical path is calculated from milestone durations and predecessor links using calendar days.</p>
+      <form id="milestone-form" novalidate>
+        <div class="grid">
+          <label>Milestone
+            <input id="milestone-name" type="text" maxlength="120" required>
+          </label>
+          <label>Project
+            <select id="milestone-project"></select>
+          </label>
+          <label>Owner
+            <select id="milestone-owner"></select>
+          </label>
+          <label>Start date
+            <input id="milestone-start" type="date" required>
+          </label>
+          <label>Target date
+            <input id="milestone-target" type="date" required>
+          </label>
+          <label>Status
+            <select id="milestone-status">
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+          </label>
+          <label class="wide-field">Predecessor milestones
+            <select id="milestone-predecessors" multiple size="4"></select>
+            <span class="field-help">Use Ctrl or Command to select more than one.</span>
+          </label>
+        </div>
+        <p class="error" id="milestone-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="save-milestone">Add milestone</button>
+          <button type="button" class="secondary" id="cancel-milestone" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="table-wrap" id="milestone-list"></div>
+    </section>
+
+    <section class="panel" id="governance-panel">
+      <h2 id="governance-heading">Add a project change or decision</h2>
+      <p class="section-note">Approval labels document workflow only; they are not verified sign-off.</p>
+      <form id="governance-form" novalidate>
+        <div class="grid">
+          <label>Record type
+            <select id="governance-type">
+              <option value="Change request">Change request</option>
+              <option value="Decision">Decision</option>
+            </select>
+          </label>
+          <label>Title
+            <input id="governance-title" type="text" maxlength="120" required>
+          </label>
+          <label>Project
+            <select id="governance-project"></select>
+          </label>
+          <label>Approval status
+            <select id="governance-status">
+              <option value="Draft">Draft</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </label>
+          <label class="wide-field">Details / rationale
+            <textarea id="governance-details" rows="2" maxlength="500" required></textarea>
+          </label>
+        </div>
+        <p class="error" id="governance-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" id="save-governance">Add record</button>
+          <button type="button" class="secondary" id="cancel-governance" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="table-wrap" id="governance-list"></div>
+    </section>
+
+    <section class="panel" id="workload-panel">
+      <h2>Owner workload</h2>
+      <p class="section-note">Assigned estimated hours from open tasks. Estimates are planning aids, not capacity commitments.</p>
+      <div id="owner-workload"></div>
+    </section>
+
+    <section class="panel" id="history-panel">
+      <h2>Local change history</h2>
+      <p class="section-note">Stored in this browser only. It is not a tamper-proof audit trail and cannot recover lost browser data.</p>
+      <div class="table-wrap" id="history-list"></div>
+    </section>
+
+    <p class="note foot" id="status-line" role="status" aria-live="polite"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
